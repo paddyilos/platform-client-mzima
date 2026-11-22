@@ -29,7 +29,10 @@ export class PostMetadataComponent implements OnInit {
 
   private getUsername(): void {
     const authorNameOrContact =
-      this.post.user?.realname || this.post.contact?.contact || this.post.author_realname;
+      this.post.user?.realname ||
+      this.post.contact?.user?.realname ||
+      this.post.contact?.contact ||
+      this.post.author_realname;
 
     this.author = authorNameOrContact || 'Anonymous';
   }

@@ -8,7 +8,9 @@
       <div class="message--{{ message.direction }}">
         <div class="message--header">
           <span class="highlighted">{{
-            message.direction === 'incoming' ? message.contact.contact : sender
+            message.direction === 'incoming'
+              ? post?.contact?.user?.realname || message.contact.contact
+              : sender
           }}</span>
           <span class="date">{{ message.created | dateAgo }}</span>
           <span class="highlighted">via {{ message.type }}</span>
