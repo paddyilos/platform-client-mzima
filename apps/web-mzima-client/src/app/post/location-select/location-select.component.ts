@@ -25,7 +25,8 @@ import {
 } from 'leaflet';
 import 'leaflet.markercluster';
 import { pointIcon } from '../../core/helpers/map';
-import Geocoder, { geocoders } from 'leaflet-control-geocoder';
+import Geocoder from 'leaflet-control-geocoder';
+import { liberiaGeocoder } from './liberia-geocoder';
 import { fromEvent, filter, debounceTime, distinctUntilChanged, tap } from 'rxjs';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 
@@ -136,15 +137,13 @@ export class LocationSelectComponent implements OnInit, AfterViewInit {
       collapsed: false,
       placeholder: this.translate.instant('post.location.search_address'),
       errorMessage: this.translate.instant('post.location.nothing_found'),
-      ...(this.geocoderCountryCodes && {
-        // A country-restricted search frequently returns a single match, and
-        // showUniqueResult (default true) would auto-select it, skipping the
-        // suggestion dropdown entirely.
-        showUniqueResult: false,
-        geocoder: geocoders.nominatim({
-          geocodingQueryParams: { countrycodes: this.geocoderCountryCodes },
-        }),
-      }),
+      // Always Liberia-only: local county/district index first, then
+      // country-restricted Nominatim (see liberia-geocoder.ts). A country-
+      // restricted search frequently returns a single match, and
+      // showUniqueResult (default true) would auto-select it, skipping the
+      // suggestion dropdown entirely.
+      showUniqueResult: false,
+      geocoder: liberiaGeocoder(),
     });
 
     this.map = map;
