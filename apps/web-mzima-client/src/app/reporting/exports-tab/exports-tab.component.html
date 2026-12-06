@@ -1,3 +1,5 @@
+<app-reporting-filter-bar></app-reporting-filter-bar>
+
 <div class="reporting-form" data-qa="reporting-export-form">
   <label>
     {{ 'reporting.exports.format' | translate }}
@@ -6,28 +8,6 @@
       <option value="csv">CSV</option>
     </select>
   </label>
-  <label>
-    {{ 'reporting.exports.from' | translate }}
-    <input type="date" [(ngModel)]="from" name="from" />
-  </label>
-  <label>
-    {{ 'reporting.exports.to' | translate }}
-    <input type="date" [(ngModel)]="to" name="to" />
-  </label>
-  <div class="reporting-channels">
-    <span>{{ 'reporting.exports.channel' | translate }}</span>
-    <mat-checkbox
-      *ngFor="let c of channelOptions"
-      [checked]="channels.includes(c)"
-      (change)="toggleChannel(c, $event.checked)"
-      [attr.data-qa]="'export-channel-' + c"
-    >
-      {{ 'reporting.channel.' + c | translate }}
-    </mat-checkbox>
-  </div>
-  <mat-checkbox [(ngModel)]="includeArchived" name="archived">
-    {{ 'reporting.exports.include_archived' | translate }}
-  </mat-checkbox>
   <button
     mat-flat-button
     color="primary"

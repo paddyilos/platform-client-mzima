@@ -1,0 +1,227 @@
+<app-reporting-filter-bar></app-reporting-filter-bar>
+
+<div class="reporting-form" data-qa="report-controls">
+  <label>
+    {{ 'reporting.reports.report' | translate }}
+    <select [ngModel]="type" (ngModelChange)="selectType($event)" name="type" data-qa="report-type">
+      <option *ngFor="let t of types" [value]="t">
+        {{ 'reporting.reports.type_' + t | translate }}
+      </option>
+    </select>
+  </label>
+  <label *ngIf="type === 'place'">
+    {{ 'reporting.reports.level' | translate }}
+    <select
+      [ngModel]="level"
+      (ngModelChange)="setLevel($event)"
+      name="level"
+      data-qa="report-level"
+    >
+      <option value="county">{{ 'reporting.reports.county' | translate }}</option>
+      <option value="district">{{ 'reporting.reports.district' | translate }}</option>
+    </select>
+  </label>
+  <ng-container *ngIf="type === 'compare'">
+    <label>
+      {{ 'reporting.reports.against' | translate }}
+      <select [(ngModel)]="basis" (ngModelChange)="run()" name="basis" data-qa="report-basis">
+        <option value="previous">{{ 'reporting.reports.basis_previous' | translate }}</option>
+        <option value="year">{{ 'reporting.reports.basis_year' | translate }}</option>
+      </select>
+    </label>
+    <label>
+      {{ 'reporting.reports.split_by' | translate }}
+      <select [(ngModel)]="by" (ngModelChange)="run()" name="by" data-qa="report-by">
+        <option value="county">{{ 'reporting.reports.county' | translate }}</option>
+        <option value="channel">{{ 'reporting.exports.channel' | translate }}</option>
+        <option value="status">{{ 'reporting.filters.status' | translate }}</option>
+      </select>
+    </label>
+  </ng-container>
+  <label>
+    {{ 'reporting.exports.format' | translate }}
+    <select [(ngModel)]="exportFormat" name="exportFormat" data-qa="report-export-format">
+      <option value="xlsx">Excel (.xlsx)</option>
+      <option value="csv">CSV</option>
+    </select>
+  </label>
+  <button mat-stroked-button [disabled]="exporting()" (click)="export()" data-qa="report-export">
+    {{ 'reporting.reports.export' | translate }}
+  </button>
+  <span *ngIf="exportRun" class="reporting-muted" data-qa="report-export-state">
+    {{ 'reporting.exports.state.' + exportRun.status | translate }}
+  </span>
+</div>
+
+<div class="reporting-form" data-qa="saved-reports">
+  <label>
+    {{ 'reporting.reports.saved_reports' | translate }}
+    <select
+      [ngModel]="openDefinition?.id || ''"
+      (ngModelChange)="openDefinition = null; $event && open(definitionById($event))"
+      name="saved"
+      data-qa="saved-select"
+    >
+      <option value="">—</option>
+      <option *ngFor="let d of definitions" [value]="d.id">{{ d.name }}</option>
+    </select>
+  </label>
+  <ng-container *ngIf="canManage">
+    <label>
+      {{ 'reporting.reports.name' | translate }}
+      <input
+        type="text"
+        [(ngModel)]="definitionName"
+        name="defName"
+        maxlength="150"
+        data-qa="saved-name"
+      />
+    </label>
+    <button mat-flat-button color="primary" (click)="save(false)" data-qa="saved-save">
+      {{ (openDefinition ? 'reporting.reports.update' : 'reporting.reports.save') | translate }}
+    </button>
+    <button mat-stroked-button *ngIf="openDefinition" (click)="save(true)" data-qa="saved-save-new">
+      {{ 'reporting.reports.save_as_new' | translate }}
+    </button>
+    <button mat-stroked-button *ngIf="openDefinition" (click)="remove()" data-qa="saved-delete">
+      {{ 'reporting.reports.delete' | translate }}
+    </button>
+  </ng-container>
+</div>
+
+<p class="reporting-message" *ngIf="message" data-qa="report-message">{{ message | translate }}</p>
+<p class="reporting-message reporting-message--error" *ngIf="error" data-qa="report-error">
+  {{ error | translate }}
+</p>
+<p class="reporting-muted" *ngIf="loading">{{ 'reporting.reports.loading' | translate }}</p>
+
+<!-- Place, category, channel, status -->
+<ng-container *ngIf="result && type !== 'compare'">
+  <p class="reporting-muted" data-qa="report-summary">
+    {{ 'reporting.reports.total' | translate }}: <strong>{{ result.total }}</strong>
+    <ng-container *ngIf="result.as_of">
+      · {{ 'reporting.reports.as_of' | translate }} {{ result.as_of * 1000 | date : 'medium' }}
+    </ng-container>
+    <ng-container *ngIf="type === 'place'">
+      · {{ 'reporting.reports.unplaced' | translate }}:
+      <strong data-qa="report-unplaced">{{ result.unplaced }}</strong>
+    </ng-container>
+    <ng-container *ngIf="type === 'category'">
+      · {{ 'reporting.reports.uncategorised' | translate }}:
+      <strong>{{ result.uncategorised }}</strong>
+    </ng-container>
+  </p>
+  <p class="reporting-muted" *ngIf="result.counts_reports_once_per_category">
+    {{ 'reporting.reports.category_note' | translate }}
+  </p>
+
+  <div style="height: 320px" *ngIf="chartData.length">
+    <ngx-charts-bar-horizontal
+      [scheme]="colorScheme"
+      [results]="chartData"
+      [xAxis]="true"
+      [yAxis]="true"
+      [showDataLabel]="true"
+    ></ngx-charts-bar-horizontal>
+  </div>
+
+  <app-analysis-report-map
+    *ngIf="type === 'place'"
+    [countyData]="countyData"
+    [districtData]="districtData"
+  ></app-analysis-report-map>
+
+  <table class="reporting-table" data-qa="report-table">
+    <thead>
+      <tr>
+        <th>{{ 'reporting.reports.name' | translate }}</th>
+        <th *ngIf="type === 'place' && level === 'district'">
+          {{ 'reporting.reports.county' | translate }}
+        </th>
+        <th>{{ 'reporting.reports.reports' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of result.rows; trackBy: trackName">
+        <td>
+          {{ type === 'channel' ? ('reporting.channel.' + r.name | translate) : r.name || '—' }}
+        </td>
+        <td *ngIf="type === 'place' && level === 'district'">{{ r.county }}</td>
+        <td>{{ r.reports }}</td>
+      </tr>
+      <tr *ngIf="!result.rows.length">
+        <td colspan="3">{{ 'reporting.reports.none' | translate }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table
+    class="reporting-table"
+    *ngIf="type === 'status' && result.incident_rows"
+    data-qa="incident-table"
+  >
+    <thead>
+      <tr>
+        <th>{{ 'reporting.reports.incident_status' | translate }}</th>
+        <th>{{ 'reporting.reports.reports' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of result.incident_rows">
+        <td>{{ r.name || ('reporting.reports.no_incident_status' | translate) }}</td>
+        <td>{{ r.reports }}</td>
+      </tr>
+    </tbody>
+  </table>
+</ng-container>
+
+<!-- Period comparison -->
+<ng-container *ngIf="comparison && type === 'compare'">
+  <p data-qa="compare-summary">
+    <strong>{{ comparison.current.reports }}</strong>
+    {{ 'reporting.reports.in_period' | translate }} ({{
+      comparison.current.from * 1000 | date : 'mediumDate' : 'UTC'
+    }}
+    – {{ comparison.current.to * 1000 | date : 'mediumDate' : 'UTC' }})
+    {{ 'reporting.reports.against_short' | translate }}
+    <strong>{{ comparison.comparison.reports }}</strong>
+    ({{ comparison.comparison.from * 1000 | date : 'mediumDate' : 'UTC' }} –
+    {{ comparison.comparison.to * 1000 | date : 'mediumDate' : 'UTC' }}):
+    <strong>{{ comparison.change > 0 ? '+' : '' }}{{ comparison.change }}</strong>
+    <ng-container *ngIf="comparison.change_percent !== null">
+      ({{ comparison.change_percent > 0 ? '+' : '' }}{{ comparison.change_percent }}%)
+    </ng-container>
+  </p>
+  <div style="height: 320px" *ngIf="compareChart.length">
+    <ngx-charts-bar-horizontal-2d
+      [scheme]="colorScheme"
+      [results]="compareChart"
+      [xAxis]="true"
+      [yAxis]="true"
+      [legend]="true"
+    ></ngx-charts-bar-horizontal-2d>
+  </div>
+  <table class="reporting-table" data-qa="compare-table">
+    <thead>
+      <tr>
+        <th>{{ 'reporting.reports.name' | translate }}</th>
+        <th>{{ 'reporting.reports.current' | translate }}</th>
+        <th>{{ 'reporting.reports.comparison' | translate }}</th>
+        <th>{{ 'reporting.reports.change' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of comparison.rows">
+        <td>
+          {{ by === 'channel' ? ('reporting.channel.' + r.name | translate) : r.name || '—' }}
+        </td>
+        <td>{{ r.current }}</td>
+        <td>{{ r.comparison }}</td>
+        <td>
+          {{ r.change > 0 ? '+' : '' }}{{ r.change }}
+          <span *ngIf="r.change_percent !== null">({{ r.change_percent }}%)</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</ng-container>

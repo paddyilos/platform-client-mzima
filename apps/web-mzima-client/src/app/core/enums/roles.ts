@@ -19,4 +19,6 @@ export enum Permissions {
   AccessAnalysis = 'Access analysis',
   // Liberia PBO custom permission — gates setting the admin-only Incident Status field.
   SetIncidentStatus = 'Set incident status',
+  // Liberia PBO custom permission — create, edit and delete saved reports.
+  ManageReports = 'Manage reports',
 }

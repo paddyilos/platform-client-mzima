@@ -7,18 +7,29 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TranslateModule } from '@ngx-translate/core';
+import { NgxChartsModule } from '@swimlane/ngx-charts';
+import { AnalysisReportMapModule } from '../analysis/report-map/analysis-report-map.module';
 import { ReportingRoutingModule } from './reporting-routing.module';
 import { ReportingComponent } from './reporting.component';
 import { HistoryTabComponent } from './history-tab/history-tab.component';
 import { ExportsTabComponent } from './exports-tab/exports-tab.component';
 import { RegionsComponent } from './regions/regions.component';
+import { FilterBarComponent } from './filter-bar/filter-bar.component';
+import { ReportsTabComponent } from './reports-tab/reports-tab.component';
 
 /**
  * Liberia PBO custom module — Reporting (status history, exports, regional
  * access). See ushahidi-client/LIBERIA_CUSTOM.md.
  */
 @NgModule({
-  declarations: [ReportingComponent, HistoryTabComponent, ExportsTabComponent, RegionsComponent],
+  declarations: [
+    ReportingComponent,
+    HistoryTabComponent,
+    ExportsTabComponent,
+    RegionsComponent,
+    FilterBarComponent,
+    ReportsTabComponent,
+  ],
   imports: [
     CommonModule,
     FormsModule,
@@ -29,6 +40,8 @@ import { RegionsComponent } from './regions/regions.component';
     MatSelectModule,
     MatTabsModule,
     TranslateModule,
+    NgxChartsModule,
+    AnalysisReportMapModule,
   ],
 })
 export class ReportingModule {}

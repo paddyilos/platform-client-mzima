@@ -41,8 +41,75 @@ export interface ReportRun {
 export interface ExportFilters {
   from?: string;
   to?: string;
+  county?: string[];
+  district?: string[];
   channel?: string[];
+  status?: string[];
+  incident_status?: string[];
+  form_id?: (string | number)[];
+  tag_id?: (string | number)[];
   include_archived?: boolean;
+}
+
+export type ReportType = 'place' | 'category' | 'channel' | 'status' | 'compare';
+
+export interface FilterOptions {
+  surveys: { id: number; name: string }[];
+  categories: { id: number; name: string; parent_id: number | null }[];
+  counties: string[];
+  districts: { county: string; name: string }[];
+  channels: string[];
+  statuses: string[];
+  incident_statuses: string[];
+}
+
+export interface ReportRow {
+  name: string;
+  reports: number;
+  county?: string;
+  tag_id?: number;
+  parent_id?: number | null;
+}
+
+/** Common to every standard report response. */
+export interface ReportResult {
+  total: number;
+  as_of: number | null;
+  rows: ReportRow[];
+  unplaced?: number;
+  uncategorised?: number;
+  counts_reports_once_per_category?: boolean;
+  incident_rows?: ReportRow[];
+}
+
+export interface CompareRow {
+  name: string;
+  current: number;
+  comparison: number;
+  change: number;
+  change_percent: number | null;
+}
+
+export interface CompareResult {
+  basis: 'previous' | 'year';
+  as_of: number | null;
+  current: { from: number; to: number; reports: number };
+  comparison: { from: number; to: number; reports: number };
+  change: number;
+  change_percent: number | null;
+  by?: string;
+  rows?: CompareRow[];
+}
+
+export interface ReportDefinition {
+  id: number;
+  name: string;
+  type: ReportType;
+  filters: Record<string, any>;
+  options: Record<string, any>;
+  created_by: number | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface RoleRegion {
@@ -116,6 +183,43 @@ export class ReportsService extends ResourceService<any> {
       { role, counties },
       this.options,
     );
+  }
+
+  filterOptions(): Observable<FilterOptions> {
+    return super.get('filter-options');
+  }
+
+  /** One of the standard reports; `query` is the filter query string values plus level/basis/by. */
+  standard(
+    type: Exclude<ReportType, 'compare'>,
+    query: Record<string, any>,
+  ): Observable<ReportResult> {
+    return super.get(`standard/${type}`, this.clean(query));
+  }
+
+  compare(query: Record<string, any>): Observable<CompareResult> {
+    return super.get('standard/compare', this.clean(query));
+  }
+
+  listDefinitions(): Observable<{ results: ReportDefinition[] }> {
+    return super.get('definitions');
+  }
+
+  saveDefinition(
+    body: Pick<ReportDefinition, 'name' | 'type' | 'filters' | 'options'>,
+    id?: number,
+  ): Observable<ReportDefinition> {
+    return id
+      ? this.httpClient.put<ReportDefinition>(
+          `${this.apiUrl}/definitions/${id}`,
+          body,
+          this.options,
+        )
+      : this.httpClient.post<ReportDefinition>(`${this.apiUrl}/definitions`, body, this.options);
+  }
+
+  deleteDefinition(id: number): Observable<unknown> {
+    return this.httpClient.delete(`${this.apiUrl}/definitions/${id}`, this.options);
   }
 
   private clean(query: Record<string, any>): Record<string, string> {

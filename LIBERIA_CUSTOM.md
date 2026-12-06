@@ -315,13 +315,24 @@ Page at `/reporting` (needs `Access analysis`, same guard as Analysis), added in
 
 | File | Purpose |
 |---|---|
-| `apps/web-mzima-client/src/app/reporting/*` | Lazy module. `reporting.component` holds two tabs: **Exports** (start a CSV/Excel export of all reports with optional dates, channel and archived filters, follow it, download past runs) and **Status history** (every recorded change to publish status and Incident Status, filterable, CSV). `regions/` is an admin-only page (`/reporting/regions`, `AdminGuard`) that maps roles to counties. `download.ts` saves a fetched file: downloads go through `HttpClient` as blobs because the token is a header and cannot ride on a plain link. |
+| `apps/web-mzima-client/src/app/reporting/*` | Lazy module. `reporting.component` holds three tabs: **Reports** (phase 2: reports by place, category, channel and status, and a period comparison, with charts, the choropleth, saved reports and an Export button), **Exports** (start a CSV/Excel export with the shared filters, follow it, download past runs) and **Status history** (every recorded change to publish status and Incident Status, filterable, CSV). `regions/` is an admin-only page (`/reporting/regions`, `AdminGuard`) that maps roles to counties. `download.ts` saves a fetched file: downloads go through `HttpClient` as blobs because the token is a header and cannot ride on a plain link. |
 | `libs/sdk/src/lib/services/reports.service.ts` | `ReportsService` for `/api/v5/reports/*`. Exported from `services/index.ts`. |
 | `apps/web-mzima-client/src/app/liberia/liberia.routes.ts` | New `reporting` route (stock-file diff: none; this file is the Liberia hook). |
 | `shared/components/fragments/menu-list-links/menu-list-links.component.ts` | New "Reporting" nav item, `permission: Permissions.AccessAnalysis`, next to the Analysis item. |
 | `assets/locales/en.json` | New top-level `reporting` block. |
 
 It is a top-level route rather than a Settings page because `/settings` is only open to admin, user, settings and import/export managers, so a person holding only `Access analysis` could not reach it. Server-side the API enforces the same permission, so the guard is convenience only.
+
+Phase 2 additions (standard reports):
+
+| File | Purpose |
+|---|---|
+| `reporting/filter-state.service.ts`, `reporting/filter-bar/` | One filter set (period, county, district, category, survey, channel, status, archived) held in `ReportFilterState`, provided by `ReportingComponent`. It is shared by the Reports tab, the Exports tab and saved reports, so an export always matches what is on screen. |
+| `reporting/reports-tab/` | The five standard reports; saved reports (create/update/delete shown only with `Manage reports`). |
+| `reporting/export-runner.service.ts` | Start an export, poll it, download it; used by both tabs. |
+| `analysis/report-map/analysis-report-map.module.ts` | New module that declares and exports `AnalysisReportMapComponent` (a component can be declared once), now imported by both `AnalysisModule` and `ReportingModule`. `analysis.module.ts` changes accordingly (stock-file diff: the component moves from `declarations` to the new module's import). |
+| `core/enums/roles.ts` | `Permissions.ManageReports`. |
+| `libs/sdk/.../reports.service.ts` | Types and calls for filter options, standard reports, comparison and saved definitions. |
 
 ## get-alerts / contact-us backend
 

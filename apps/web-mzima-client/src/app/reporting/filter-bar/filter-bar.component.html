@@ -1,0 +1,66 @@
+<form class="reporting-form" (ngSubmit)="apply()" data-qa="report-filters">
+  <label>
+    {{ 'reporting.exports.from' | translate }}
+    <input type="date" [(ngModel)]="draft.from" name="from" data-qa="filter-from" />
+  </label>
+  <label>
+    {{ 'reporting.exports.to' | translate }}
+    <input type="date" [(ngModel)]="draft.to" name="to" data-qa="filter-to" />
+  </label>
+  <label>
+    {{ 'reporting.filters.county' | translate }}
+    <select multiple size="4" [(ngModel)]="draft.county" name="county" data-qa="filter-county">
+      <option *ngFor="let c of options?.counties" [value]="c">{{ c }}</option>
+    </select>
+  </label>
+  <label>
+    {{ 'reporting.filters.district' | translate }}
+    <select
+      multiple
+      size="4"
+      [(ngModel)]="draft.district"
+      name="district"
+      data-qa="filter-district"
+    >
+      <option *ngFor="let d of districts" [value]="d.name">{{ d.name }} ({{ d.county }})</option>
+    </select>
+  </label>
+  <label>
+    {{ 'reporting.filters.category' | translate }}
+    <select multiple size="4" [(ngModel)]="draft.tag_id" name="tag_id" data-qa="filter-category">
+      <option *ngFor="let t of options?.categories" [value]="t.id">{{ t.name }}</option>
+    </select>
+  </label>
+  <label>
+    {{ 'reporting.filters.survey' | translate }}
+    <select multiple size="4" [(ngModel)]="draft.form_id" name="form_id" data-qa="filter-survey">
+      <option *ngFor="let s of options?.surveys" [value]="s.id">{{ s.name }}</option>
+    </select>
+  </label>
+  <label>
+    {{ 'reporting.exports.channel' | translate }}
+    <select multiple size="3" [(ngModel)]="draft.channel" name="channel" data-qa="filter-channel">
+      <option *ngFor="let c of options?.channels" [value]="c">
+        {{ 'reporting.channel.' + c | translate }}
+      </option>
+    </select>
+  </label>
+  <label>
+    {{ 'reporting.filters.status' | translate }}
+    <select multiple size="3" [(ngModel)]="draft.status" name="status" data-qa="filter-status">
+      <option *ngFor="let s of options?.statuses" [value]="s">
+        {{ 'reporting.status.' + s | translate }}
+      </option>
+    </select>
+  </label>
+  <mat-checkbox [(ngModel)]="draft.include_archived" name="archived">
+    {{ 'reporting.exports.include_archived' | translate }}
+  </mat-checkbox>
+  <button mat-flat-button color="primary" type="submit" data-qa="filters-apply">
+    {{ 'reporting.filters.apply' | translate }}
+  </button>
+  <button mat-stroked-button type="button" (click)="reset()" data-qa="filters-reset">
+    {{ 'reporting.filters.reset' | translate }}
+  </button>
+</form>
+<p class="reporting-message reporting-message--error" *ngIf="error">{{ error | translate }}</p>
