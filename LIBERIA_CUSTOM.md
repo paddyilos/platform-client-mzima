@@ -309,6 +309,20 @@ status`, the same enforcement model `setGuestConditions()` already uses to force
 `status='published'` for guests regardless of what they ask for — see
 `ushahidi-api/LIBERIA_CUSTOM.md`.
 
+## Reporting
+
+Page at `/reporting` (needs `Access analysis`, same guard as Analysis), added in reporting phase 1. Backend: `ushahidi-api/src/Ushahidi/Addons/Reporting`, see its `REPORTING.md`.
+
+| File | Purpose |
+|---|---|
+| `apps/web-mzima-client/src/app/reporting/*` | Lazy module. `reporting.component` holds two tabs: **Exports** (start a CSV/Excel export of all reports with optional dates, channel and archived filters, follow it, download past runs) and **Status history** (every recorded change to publish status and Incident Status, filterable, CSV). `regions/` is an admin-only page (`/reporting/regions`, `AdminGuard`) that maps roles to counties. `download.ts` saves a fetched file: downloads go through `HttpClient` as blobs because the token is a header and cannot ride on a plain link. |
+| `libs/sdk/src/lib/services/reports.service.ts` | `ReportsService` for `/api/v5/reports/*`. Exported from `services/index.ts`. |
+| `apps/web-mzima-client/src/app/liberia/liberia.routes.ts` | New `reporting` route (stock-file diff: none; this file is the Liberia hook). |
+| `shared/components/fragments/menu-list-links/menu-list-links.component.ts` | New "Reporting" nav item, `permission: Permissions.AccessAnalysis`, next to the Analysis item. |
+| `assets/locales/en.json` | New top-level `reporting` block. |
+
+It is a top-level route rather than a Settings page because `/settings` is only open to admin, user, settings and import/export managers, so a person holding only `Access analysis` could not reach it. Server-side the API enforces the same permission, so the guard is convenience only.
+
 ## get-alerts / contact-us backend
 
 Backend routes for `get-alerts`/`contact-us`/`lern-import` live in the

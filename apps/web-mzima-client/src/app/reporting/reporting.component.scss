@@ -1,0 +1,99 @@
+@import 'helpers';
+
+.reporting-page {
+  // The shell's main content area is overflow:hidden on desktop (see styles.scss),
+  // so the page scrolls itself, same as the Analysis page.
+  @include breakpoint-min($tablet) {
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  padding: 24px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+
+    h1 {
+      margin: 0;
+    }
+  }
+
+  ::ng-deep .reporting-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+
+    th,
+    td {
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 600;
+    }
+  }
+
+  ::ng-deep .reporting-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 16px 0;
+
+    > label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    input,
+    select {
+      min-width: 140px;
+      padding: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.3);
+      border-radius: 4px;
+      font: inherit;
+    }
+  }
+
+  ::ng-deep .reporting-message {
+    margin: 8px 0;
+
+    &--error {
+      color: #b00020;
+    }
+  }
+
+  ::ng-deep .reporting-muted {
+    color: rgba(0, 0, 0, 0.5);
+  }
+
+  ::ng-deep .reporting-pager {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  ::ng-deep .reporting-channels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+
+    .mat-checkbox-layout {
+      white-space: nowrap;
+    }
+  }
+}

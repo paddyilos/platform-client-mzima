@@ -1,0 +1,17 @@
+<div class="reporting-page">
+  <div class="reporting-page__head">
+    <h1>{{ 'reporting.title' | translate }}</h1>
+    <a *ngIf="isAdmin" mat-stroked-button routerLink="regions" data-qa="reporting-regions-link">
+      {{ 'reporting.regions.link' | translate }}
+    </a>
+  </div>
+
+  <mat-tab-group dynamicHeight disableRipple disablePagination animationDuration="0ms">
+    <mat-tab [label]="'reporting.tab_exports' | translate" data-qa="tab-reporting-exports">
+      <app-reporting-exports-tab></app-reporting-exports-tab>
+    </mat-tab>
+    <mat-tab [label]="'reporting.tab_history' | translate" data-qa="tab-reporting-history">
+      <app-reporting-history-tab></app-reporting-history-tab>
+    </mat-tab>
+  </mat-tab-group>
+</div>

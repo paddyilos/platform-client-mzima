@@ -39,4 +39,10 @@ export const liberiaRoutes: Routes = [
     canActivate: [CombinedGuard],
     data: { breadcrumb: 'Analysis Templates', guards: [AccessAnalysisGuard] },
   },
+  {
+    path: 'reporting',
+    loadChildren: () => import('../reporting/reporting.module').then((m) => m.ReportingModule),
+    canActivate: [CombinedGuard],
+    data: { breadcrumb: 'Reporting', guards: [AccessAnalysisGuard] },
+  },
 ];

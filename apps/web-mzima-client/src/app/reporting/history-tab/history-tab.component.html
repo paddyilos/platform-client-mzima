@@ -1,0 +1,79 @@
+<form class="reporting-form" (ngSubmit)="search()" data-qa="history-form">
+  <label>
+    {{ 'reporting.history.report' | translate }}
+    <input type="number" min="1" [(ngModel)]="query.post_id" name="post_id" />
+  </label>
+  <label>
+    {{ 'reporting.history.field' | translate }}
+    <select [(ngModel)]="query.field" name="field">
+      <option value="">{{ 'reporting.history.all' | translate }}</option>
+      <option value="incident_status">
+        {{ 'reporting.history.field_incident_status' | translate }}
+      </option>
+      <option value="status">{{ 'reporting.history.field_status' | translate }}</option>
+    </select>
+  </label>
+  <label>
+    {{ 'reporting.history.origin' | translate }}
+    <select [(ngModel)]="query.origin" name="origin">
+      <option value="">{{ 'reporting.history.all' | translate }}</option>
+      <option *ngFor="let o of ['live', 'baseline', 'mapping', 'recovered']" [value]="o">
+        {{ 'reporting.history.origin_' + o | translate }}
+      </option>
+    </select>
+  </label>
+  <label>
+    {{ 'reporting.exports.from' | translate }}
+    <input type="date" [(ngModel)]="query.from" name="from" />
+  </label>
+  <label>
+    {{ 'reporting.exports.to' | translate }}
+    <input type="date" [(ngModel)]="query.to" name="to" />
+  </label>
+  <button mat-flat-button color="primary" type="submit" data-qa="history-search">
+    {{ 'reporting.history.search' | translate }}
+  </button>
+  <button mat-stroked-button type="button" (click)="downloadCsv()" data-qa="history-csv">
+    {{ 'reporting.history.csv' | translate }}
+  </button>
+</form>
+
+<p class="reporting-message reporting-message--error" *ngIf="error" data-qa="history-error">
+  {{ error | translate }}
+</p>
+
+<table class="reporting-table" data-qa="history-table">
+  <thead>
+    <tr>
+      <th>{{ 'reporting.history.when' | translate }}</th>
+      <th>{{ 'reporting.history.report' | translate }}</th>
+      <th>{{ 'reporting.history.field' | translate }}</th>
+      <th>{{ 'reporting.history.from' | translate }}</th>
+      <th>{{ 'reporting.history.to' | translate }}</th>
+      <th>{{ 'reporting.history.by' | translate }}</th>
+      <th>{{ 'reporting.history.origin' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let row of rows" [class.reporting-muted]="!isEvent(row)">
+      <td>{{ row.changed_at | date : 'medium' }}</td>
+      <td>
+        <a [routerLink]="['/feed', row.post_id, 'view']">#{{ row.post_id }}</a>
+      </td>
+      <td>{{ 'reporting.history.field_' + row.field | translate }}</td>
+      <td>{{ row.from || '—' }}</td>
+      <td>{{ row.to || '—' }}</td>
+      <td>{{ row.user_id ? '#' + row.user_id : '—' }}</td>
+      <td>{{ 'reporting.history.origin_' + row.origin | translate }}</td>
+    </tr>
+    <tr *ngIf="!rows.length && !loading">
+      <td colspan="7">{{ 'reporting.history.none' | translate }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="reporting-pager" *ngIf="total > pageSize">
+  <button mat-stroked-button (click)="previous()" [disabled]="offset === 0">‹</button>
+  <span>{{ offset + 1 }}–{{ offset + rows.length }} / {{ total }}</span>
+  <button mat-stroked-button (click)="next()" [disabled]="offset + pageSize >= total">›</button>
+</div>

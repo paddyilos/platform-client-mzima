@@ -3000,5 +3000,69 @@
     "isUniqueUsername": "{{field}} is already in use",
     "isUserSelf": "You cannot change your own role",
     "adminUserLimitReached": "limit:{{:admin}}"
+  },
+  "reporting": {
+    "title": "Reporting",
+    "tab_exports": "Exports",
+    "tab_history": "Status history",
+    "channel": {
+      "sms": "SMS",
+      "web": "Web",
+      "imported": "Imported (historical)"
+    },
+    "exports": {
+      "format": "Format",
+      "from": "From",
+      "to": "To",
+      "channel": "Channel",
+      "include_archived": "Include archived reports",
+      "start": "Start export",
+      "requested": "Requested",
+      "status": "Status",
+      "rows": "Reports",
+      "download": "Download",
+      "none": "No exports yet.",
+      "state": {
+        "queued": "Waiting",
+        "running": "Preparing",
+        "done": "Ready",
+        "failed": "Failed"
+      },
+      "load_failed": "Could not load your exports.",
+      "start_failed": "Could not start the export.",
+      "download_failed": "Could not download the file."
+    },
+    "history": {
+      "report": "Report",
+      "field": "Changed field",
+      "origin": "Source",
+      "all": "All",
+      "field_status": "Publish status",
+      "field_incident_status": "Incident status",
+      "origin_live": "Recorded live",
+      "origin_baseline": "Starting point",
+      "origin_mapping": "Legacy mapping",
+      "origin_recovered": "Recovered",
+      "search": "Search",
+      "csv": "Download CSV",
+      "when": "When",
+      "from": "From",
+      "to": "To",
+      "by": "By user",
+      "none": "No changes recorded for this selection.",
+      "load_failed": "Could not load the history.",
+      "download_failed": "Could not download the CSV."
+    },
+    "regions": {
+      "link": "Regional access",
+      "title": "Regional access to reports",
+      "help": "Tick the counties each role may see in reports and exports. A role with no county ticked sees every county. Reports that could not be placed in a county are hidden from restricted roles. This does not change the Analysis page.",
+      "all": "Sees every county",
+      "unmapped": "Looks regional but has no counties, so it still sees everything",
+      "save": "Save",
+      "saved": "Saved",
+      "load_failed": "Could not load the roles.",
+      "save_failed": "Could not save."
+    }
   }
 }

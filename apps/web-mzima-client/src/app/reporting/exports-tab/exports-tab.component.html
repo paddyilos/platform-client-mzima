@@ -1,0 +1,80 @@
+<div class="reporting-form" data-qa="reporting-export-form">
+  <label>
+    {{ 'reporting.exports.format' | translate }}
+    <select [(ngModel)]="format" name="format" data-qa="export-format">
+      <option value="xlsx">Excel (.xlsx)</option>
+      <option value="csv">CSV</option>
+    </select>
+  </label>
+  <label>
+    {{ 'reporting.exports.from' | translate }}
+    <input type="date" [(ngModel)]="from" name="from" />
+  </label>
+  <label>
+    {{ 'reporting.exports.to' | translate }}
+    <input type="date" [(ngModel)]="to" name="to" />
+  </label>
+  <div class="reporting-channels">
+    <span>{{ 'reporting.exports.channel' | translate }}</span>
+    <mat-checkbox
+      *ngFor="let c of channelOptions"
+      [checked]="channels.includes(c)"
+      (change)="toggleChannel(c, $event.checked)"
+      [attr.data-qa]="'export-channel-' + c"
+    >
+      {{ 'reporting.channel.' + c | translate }}
+    </mat-checkbox>
+  </div>
+  <mat-checkbox [(ngModel)]="includeArchived" name="archived">
+    {{ 'reporting.exports.include_archived' | translate }}
+  </mat-checkbox>
+  <button
+    mat-flat-button
+    color="primary"
+    [disabled]="starting"
+    (click)="start()"
+    data-qa="export-start"
+  >
+    {{ 'reporting.exports.start' | translate }}
+  </button>
+</div>
+
+<p class="reporting-message reporting-message--error" *ngIf="error" data-qa="export-error">
+  {{ error | translate }}
+</p>
+
+<table class="reporting-table" data-qa="export-runs">
+  <thead>
+    <tr>
+      <th>{{ 'reporting.exports.requested' | translate }}</th>
+      <th>{{ 'reporting.exports.format' | translate }}</th>
+      <th>{{ 'reporting.exports.status' | translate }}</th>
+      <th>{{ 'reporting.exports.rows' | translate }}</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let run of runs" [attr.data-qa]="'export-run-' + run.id">
+      <td>{{ run.created_at | date : 'medium' }}</td>
+      <td>{{ run.format | uppercase }}</td>
+      <td>
+        {{ 'reporting.exports.state.' + run.status | translate }}
+        <span *ngIf="run.status === 'failed' && run.error"> ({{ run.error }})</span>
+      </td>
+      <td>{{ run.row_count }}</td>
+      <td>
+        <button
+          mat-stroked-button
+          *ngIf="run.status === 'done'"
+          (click)="download(run)"
+          [attr.data-qa]="'export-download-' + run.id"
+        >
+          {{ 'reporting.exports.download' | translate }}
+        </button>
+      </td>
+    </tr>
+    <tr *ngIf="!runs.length">
+      <td colspan="5">{{ 'reporting.exports.none' | translate }}</td>
+    </tr>
+  </tbody>
+</table>

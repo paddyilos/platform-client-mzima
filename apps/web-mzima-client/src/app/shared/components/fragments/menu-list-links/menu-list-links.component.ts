@@ -84,6 +84,13 @@ export class MenuListLinksComponent extends BaseComponent implements OnInit {
         permission: Permissions.AccessAnalysis,
       },
       {
+        label: 'Reporting',
+        router: 'reporting',
+        icon: 'data',
+        ref: 'reporting',
+        permission: Permissions.AccessAnalysis,
+      },
+      {
         label: 'Get Alerts',
         router: 'get-alerts',
         icon: 'warning',

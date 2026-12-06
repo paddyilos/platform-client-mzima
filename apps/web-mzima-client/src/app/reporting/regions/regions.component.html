@@ -1,0 +1,44 @@
+<div class="regions-page">
+  <a routerLink="/reporting" class="regions-page__back">‹ {{ 'reporting.title' | translate }}</a>
+  <h1>{{ 'reporting.regions.title' | translate }}</h1>
+  <p>{{ 'reporting.regions.help' | translate }}</p>
+
+  <p class="reporting-message reporting-message--error" *ngIf="error" data-qa="regions-error">
+    {{ error | translate }}
+  </p>
+
+  <section
+    class="regions-role"
+    *ngFor="let role of roles"
+    [attr.data-qa]="'regions-role-' + role.name"
+  >
+    <header>
+      <h2>{{ role.display_name || role.name }}</h2>
+      <span class="regions-role__warn" *ngIf="unmappedRegional(role)">
+        {{ 'reporting.regions.unmapped' | translate }}
+      </span>
+      <span class="regions-role__all" *ngIf="!role.counties.length && !unmappedRegional(role)">
+        {{ 'reporting.regions.all' | translate }}
+      </span>
+    </header>
+    <div class="regions-role__counties">
+      <mat-checkbox
+        *ngFor="let county of counties"
+        [checked]="has(role, county)"
+        (change)="toggle(role, county, $event.checked)"
+      >
+        {{ county }}
+      </mat-checkbox>
+    </div>
+    <button
+      mat-flat-button
+      color="primary"
+      [disabled]="!dirty(role) || saving === role.name"
+      (click)="save(role)"
+      [attr.data-qa]="'regions-save-' + role.name"
+    >
+      {{ 'reporting.regions.save' | translate }}
+    </button>
+    <span *ngIf="saved === role.name">{{ 'reporting.regions.saved' | translate }}</span>
+  </section>
+</div>
