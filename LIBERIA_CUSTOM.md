@@ -332,6 +332,7 @@ Phase 2 additions (standard reports):
 | `reporting/export-runner.service.ts` | Start an export, poll it, download it; used by both tabs. |
 | `analysis/report-map/analysis-report-map.module.ts` | New module that declares and exports `AnalysisReportMapComponent` (a component can be declared once), now imported by both `AnalysisModule` and `ReportingModule`. `analysis.module.ts` changes accordingly (stock-file diff: the component moves from `declarations` to the new module's import). |
 | `core/enums/roles.ts` | `Permissions.ManageReports`. |
+| `reporting/response-tab/` | Phase 3 Response times tab: by county/district, coverage note, backlog by age, CSV, targets (editable with `Manage reports`). |
 | `libs/sdk/.../reports.service.ts` | Types and calls for filter options, standard reports, comparison and saved definitions. |
 
 ## get-alerts / contact-us backend
