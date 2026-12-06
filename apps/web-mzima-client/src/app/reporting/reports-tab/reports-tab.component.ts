@@ -70,21 +70,21 @@ export class ReportsTabComponent implements OnInit, OnDestroy {
     this.request?.unsubscribe();
   }
 
-  /** Name/value pairs for the bar chart and the map. */
-  get chartData(): Place[] {
-    return (this.result?.rows || []).map((r) => ({ name: r.name || '—', value: r.reports }));
-  }
+  // Built once per result: a getter returning a new array on every change-detection
+  // pass makes the charts and the map re-render without end.
+  public chartData: Place[] = [];
+  public countyData: Place[] = [];
+  public districtData: Place[] = [];
+  public compareChart: { name: string; series: Place[] }[] = [];
 
-  get countyData(): Place[] {
-    return this.placeData(this.type === 'place' ? this.countyResult : null);
-  }
-
-  get districtData(): Place[] {
-    return this.placeData(this.districtResult);
-  }
-
-  get compareChart(): { name: string; series: Place[] }[] {
-    return (this.comparison?.rows || []).map((r) => ({
+  private refreshViewData(): void {
+    this.chartData = (this.result?.rows || []).map((r) => ({
+      name: r.name || '—',
+      value: r.reports,
+    }));
+    this.countyData = this.placeData(this.type === 'place' ? this.countyResult : null);
+    this.districtData = this.placeData(this.type === 'place' ? this.districtResult : null);
+    this.compareChart = (this.comparison?.rows || []).map((r) => ({
       name: r.name || '—',
       series: [
         { name: this.translate.instant('reporting.reports.current'), value: r.current },
@@ -150,6 +150,7 @@ export class ReportsTabComponent implements OnInit, OnDestroy {
     this.level = level;
     if (this.type === 'place') {
       this.result = level === 'county' ? this.countyResult : this.districtResult;
+      this.refreshViewData();
     }
   }
 
@@ -255,6 +256,7 @@ export class ReportsTabComponent implements OnInit, OnDestroy {
 
   private done(apply: () => void): void {
     apply();
+    this.refreshViewData();
     this.loading = false;
   }
 
