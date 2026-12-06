@@ -1,0 +1,139 @@
+<app-reporting-filter-bar></app-reporting-filter-bar>
+
+<div class="reporting-form" data-qa="response-controls">
+  <label>
+    {{ 'reporting.response.by' | translate }}
+    <select [(ngModel)]="by" (ngModelChange)="run()" name="by" data-qa="response-by">
+      <option value="county">{{ 'reporting.response.county' | translate }}</option>
+      <option value="district">{{ 'reporting.response.district' | translate }}</option>
+      <option value="none">{{ 'reporting.response.none' | translate }}</option>
+    </select>
+  </label>
+  <button mat-stroked-button (click)="csv()" data-qa="response-csv">
+    {{ 'reporting.response.csv' | translate }}
+  </button>
+  <ng-container *ngIf="canManage">
+    <label>
+      {{ 'reporting.response.verify_target' | translate }}
+      <input
+        type="number"
+        min="1"
+        [(ngModel)]="verifyHours"
+        name="verifyHours"
+        data-qa="target-verify"
+      />
+    </label>
+    <label>
+      {{ 'reporting.response.respond_target' | translate }}
+      <input
+        type="number"
+        min="1"
+        [(ngModel)]="respondHours"
+        name="respondHours"
+        data-qa="target-respond"
+      />
+    </label>
+    <button mat-flat-button color="primary" (click)="saveTargets()" data-qa="targets-save">
+      {{ 'reporting.response.save_targets' | translate }}
+    </button>
+  </ng-container>
+</div>
+
+<p class="reporting-message" *ngIf="message">{{ message | translate }}</p>
+<p class="reporting-message reporting-message--error" *ngIf="error" data-qa="response-error">
+  {{ error | translate }}
+</p>
+<p class="reporting-muted" *ngIf="loading">{{ 'reporting.reports.loading' | translate }}</p>
+
+<ng-container *ngIf="data">
+  <p class="reporting-muted" data-qa="response-coverage">
+    {{
+      'reporting.response.coverage'
+        | translate
+          : {
+              verified: data.overall.verified,
+              responded: data.overall.responded,
+              reports: data.overall.reports
+            }
+    }}
+    {{ 'reporting.response.targets' | translate }}: {{ data.targets.verify_hours }} h /
+    {{ data.targets.respond_hours }} h.
+    <ng-container *ngIf="data.as_of">
+      {{ 'reporting.reports.as_of' | translate }} {{ data.as_of * 1000 | date : 'medium' }}.
+    </ng-container>
+  </p>
+
+  <table class="reporting-table" data-qa="response-table">
+    <thead>
+      <tr>
+        <th>{{ 'reporting.response.name' | translate }}</th>
+        <th>{{ 'reporting.response.reports' | translate }}</th>
+        <th>{{ 'reporting.response.median_verify' | translate }}</th>
+        <th>{{ 'reporting.response.within_verify' | translate }}</th>
+        <th>{{ 'reporting.response.median_respond' | translate }}</th>
+        <th>{{ 'reporting.response.within_respond' | translate }}</th>
+        <th>{{ 'reporting.response.waiting_verify' | translate }}</th>
+        <th>{{ 'reporting.response.waiting_respond' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of data.rows">
+        <td>{{ r.name || '—' }}</td>
+        <td>{{ r.reports }}</td>
+        <td>{{ fmt(r.median_verify_hours) }}</td>
+        <td>{{ fmt(r.verify_within_target_percent, '%') }} ({{ r.verified }})</td>
+        <td>{{ fmt(r.median_respond_hours) }}</td>
+        <td>{{ fmt(r.respond_within_target_percent, '%') }} ({{ r.responded }})</td>
+        <td>
+          {{ r.awaiting_verification }}
+          <span class="reporting-muted"
+            >({{ r.awaiting_verification_overdue }}
+            {{ 'reporting.response.overdue' | translate }})</span
+          >
+        </td>
+        <td>
+          {{ r.awaiting_response }}
+          <span class="reporting-muted"
+            >({{ r.awaiting_response_overdue }}
+            {{ 'reporting.response.overdue' | translate }})</span
+          >
+        </td>
+      </tr>
+      <tr *ngIf="by !== 'none'" data-qa="response-overall">
+        <th>{{ 'reporting.response.all' | translate }}</th>
+        <th>{{ data.overall.reports }}</th>
+        <th>{{ fmt(data.overall.median_verify_hours) }}</th>
+        <th>
+          {{ fmt(data.overall.verify_within_target_percent, '%') }} ({{ data.overall.verified }})
+        </th>
+        <th>{{ fmt(data.overall.median_respond_hours) }}</th>
+        <th>
+          {{ fmt(data.overall.respond_within_target_percent, '%') }} ({{ data.overall.responded }})
+        </th>
+        <th>{{ data.overall.awaiting_verification }}</th>
+        <th>{{ data.overall.awaiting_response }}</th>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>{{ 'reporting.response.backlog' | translate }}</h3>
+  <p class="reporting-muted">{{ 'reporting.response.backlog_note' | translate }}</p>
+  <table class="reporting-table" data-qa="response-backlog">
+    <thead>
+      <tr>
+        <th></th>
+        <th *ngFor="let b of bands">{{ 'reporting.response.age_' + b | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{ 'reporting.response.waiting_verify' | translate }}</td>
+        <td *ngFor="let b of bands">{{ data.backlog.awaiting_verification[b] }}</td>
+      </tr>
+      <tr>
+        <td>{{ 'reporting.response.waiting_respond' | translate }}</td>
+        <td *ngFor="let b of bands">{{ data.backlog.awaiting_response[b] }}</td>
+      </tr>
+    </tbody>
+  </table>
+</ng-container>

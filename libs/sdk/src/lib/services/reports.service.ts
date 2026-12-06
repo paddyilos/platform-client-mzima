@@ -118,6 +118,31 @@ export interface RoleRegion {
   counties: string[];
 }
 
+export interface ResponseFigures {
+  reports: number;
+  verified: number;
+  median_verify_hours: number | null;
+  verify_within_target_percent: number | null;
+  responded: number;
+  median_respond_hours: number | null;
+  respond_within_target_percent: number | null;
+  awaiting_verification: number;
+  awaiting_verification_overdue: number;
+  awaiting_response: number;
+  awaiting_response_overdue: number;
+}
+
+export type AgeBands = Record<'lt_1d' | 'd1_3' | 'd3_7' | 'd7_30' | 'gt_30d', number>;
+
+export interface ResponseResult {
+  by: 'county' | 'district' | 'none';
+  as_of: number | null;
+  targets: { verify_hours: number; respond_hours: number };
+  overall: ResponseFigures;
+  rows: (ResponseFigures & { name: string })[];
+  backlog: { awaiting_verification: AgeBands; awaiting_response: AgeBands };
+}
+
 /**
  * Liberia PBO Reporting module API (`/api/v5/reports/*`). Server side:
  * ushahidi-api `src/Ushahidi/Addons/Reporting`.
@@ -220,6 +245,23 @@ export class ReportsService extends ResourceService<any> {
 
   deleteDefinition(id: number): Observable<unknown> {
     return this.httpClient.delete(`${this.apiUrl}/definitions/${id}`, this.options);
+  }
+
+  response(query: Record<string, any>): Observable<ResponseResult> {
+    return super.get('response', this.clean(query));
+  }
+
+  responseCsv(query: Record<string, any>): Observable<Blob> {
+    const params = new HttpParams({ fromObject: { ...this.clean(query), format: 'csv' } });
+    return this.httpClient.get(`${this.apiUrl}/response`, { params, responseType: 'blob' });
+  }
+
+  saveResponseTargets(verify_hours: number, respond_hours: number): Observable<unknown> {
+    return this.httpClient.put(
+      `${this.apiUrl}/response-targets`,
+      { verify_hours, respond_hours },
+      this.options,
+    );
   }
 
   private clean(query: Record<string, any>): Record<string, string> {

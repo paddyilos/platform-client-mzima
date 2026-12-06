@@ -15,6 +15,7 @@ import { HistoryTabComponent } from './history-tab/history-tab.component';
 import { ExportsTabComponent } from './exports-tab/exports-tab.component';
 import { RegionsComponent } from './regions/regions.component';
 import { FilterBarComponent } from './filter-bar/filter-bar.component';
+import { ResponseTabComponent } from './response-tab/response-tab.component';
 import { ReportsTabComponent } from './reports-tab/reports-tab.component';
 
 /**
@@ -29,6 +30,7 @@ import { ReportsTabComponent } from './reports-tab/reports-tab.component';
     RegionsComponent,
     FilterBarComponent,
     ReportsTabComponent,
+    ResponseTabComponent,
   ],
   imports: [
     CommonModule,
