@@ -63,7 +63,7 @@
       <td>{{ 'reporting.history.field_' + row.field | translate }}</td>
       <td>{{ row.from || '—' }}</td>
       <td>{{ row.to || '—' }}</td>
-      <td>{{ row.user_id ? '#' + row.user_id : '—' }}</td>
+      <td>{{ row.user_name || (row.user_id ? '#' + row.user_id : '—') }}</td>
       <td>{{ 'reporting.history.origin_' + row.origin | translate }}</td>
     </tr>
     <tr *ngIf="!rows.length && !loading">

@@ -12,6 +12,8 @@ export interface StatusHistoryRow {
   from: string | null;
   to: string | null;
   user_id: number | null;
+  /** Display name; null for creation entries and unknown users. */
+  user_name: string | null;
   changed_at: string;
   origin: 'live' | 'baseline' | 'mapping' | 'recovered';
 }
