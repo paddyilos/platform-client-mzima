@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy } from '@angular/core';
 import { GeoJSON, geoJSON, Map as LeafletMap, MapOptions, tileLayer } from 'leaflet';
 import * as shp from 'shpjs';
 
@@ -35,7 +35,7 @@ type Dimension = 'county' | 'district';
   templateUrl: './analysis-report-map.component.html',
   styleUrls: ['./analysis-report-map.component.scss'],
 })
-export class AnalysisReportMapComponent implements OnChanges {
+export class AnalysisReportMapComponent implements OnChanges, OnDestroy {
   @Input() countyData: { name: string; value: number }[] = [];
   @Input() districtData: { name: string; value: number }[] = [];
   /** Values are changes (can be negative), coloured by direction. Used by Reporting trends. */
@@ -55,6 +55,7 @@ export class AnalysisReportMapComponent implements OnChanges {
 
   private map?: LeafletMap;
   private boundaryLayer?: GeoJSON;
+  private resizeObserver?: ResizeObserver;
 
   ngOnChanges(): void {
     if (this.map) {
@@ -64,7 +65,21 @@ export class AnalysisReportMapComponent implements OnChanges {
 
   public onMapReady(map: LeafletMap): void {
     this.map = map;
+    // Leaflet measures its box once. Inside a tab that can happen before the
+    // box has its full size, leaving tiles in one corner, so measure again
+    // whenever the size changes (this also covers window resizes).
+    const container = map.getContainer();
+    this.resizeObserver = new ResizeObserver(() => {
+      if (container.clientWidth && container.clientHeight) {
+        map.invalidateSize();
+      }
+    });
+    this.resizeObserver.observe(container);
     this.renderChoropleth();
+  }
+
+  ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
   }
 
   public setDimension(dimension: Dimension): void {
