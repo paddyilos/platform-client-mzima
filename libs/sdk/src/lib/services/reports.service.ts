@@ -143,6 +143,54 @@ export interface ResponseResult {
   backlog: { awaiting_verification: AgeBands; awaiting_response: AgeBands };
 }
 
+export type TrendWindow = '24h' | '7d' | '30d' | 'custom';
+
+export interface TrendFigures {
+  current: number;
+  previous: number;
+  change: number;
+  change_percent: number | null;
+  direction: 'up' | 'down' | 'same';
+  low_base: boolean;
+}
+
+export interface TrendRow extends TrendFigures {
+  name: string;
+  county: string;
+  district: string | null;
+}
+
+export interface TrendPeriods {
+  window: TrendWindow;
+  current_period: { from: number; to: number };
+  previous_period: { from: number; to: number };
+  min_base: number;
+  as_of: number | null;
+}
+
+export interface TrendResult extends TrendPeriods {
+  level: 'county' | 'district';
+  rows: TrendRow[];
+  unplaced: TrendFigures;
+  total: TrendFigures;
+}
+
+export interface TrendPart {
+  name: string;
+  current: number;
+  previous: number;
+  change: number;
+}
+
+export interface TrendDrivers extends TrendPeriods {
+  total: TrendFigures;
+  category: TrendPart[];
+  uncategorised: Omit<TrendPart, 'name'>;
+  counted_more_than_once: Omit<TrendPart, 'name'>;
+  incident_status: TrendPart[];
+  channel: TrendPart[];
+}
+
 /**
  * Liberia PBO Reporting module API (`/api/v5/reports/*`). Server side:
  * ushahidi-api `src/Ushahidi/Addons/Reporting`.
@@ -262,6 +310,20 @@ export class ReportsService extends ResourceService<any> {
       { verify_hours, respond_hours },
       this.options,
     );
+  }
+
+  trends(query: Record<string, any>): Observable<TrendResult> {
+    return super.get('trends', this.clean(query));
+  }
+
+  trendsCsv(query: Record<string, any>): Observable<Blob> {
+    const params = new HttpParams({ fromObject: { ...this.clean(query), format: 'csv' } });
+    return this.httpClient.get(`${this.apiUrl}/trends`, { params, responseType: 'blob' });
+  }
+
+  /** What is behind the change in one county (and district, if given). */
+  trendDrivers(query: Record<string, any>): Observable<TrendDrivers> {
+    return super.get('trends/drivers', this.clean(query));
   }
 
   private clean(query: Record<string, any>): Record<string, string> {

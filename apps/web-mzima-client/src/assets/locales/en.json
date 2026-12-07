@@ -3007,6 +3007,7 @@
     "tab_history": "Status history",
     "tab_reports": "Reports",
     "tab_response": "Response times",
+    "tab_trends": "Trends",
     "channel": {
       "sms": "SMS",
       "web": "Web",
@@ -3065,6 +3066,30 @@
       "saved": "Saved",
       "load_failed": "Could not load the roles.",
       "save_failed": "Could not save."
+    },
+    "trends": {
+      "period": "Period",
+      "window_24h": "Last 24 hours",
+      "window_7d": "Last 7 days",
+      "window_30d": "Last 30 days",
+      "window_custom": "Custom (From and To above)",
+      "needs_dates": "Choose both From and To above for a custom period.",
+      "load_failed": "Could not load the trends.",
+      "drivers_failed": "Could not load what is behind the change.",
+      "download_failed": "Could not download the CSV.",
+      "csv": "Download CSV",
+      "before": "in the period before",
+      "previous": "Previous period",
+      "note": "Each period is compared with the one of equal length just before it. Fixed periods end at the last data refresh; the From and To filters apply only to a custom period. Percentages are not shown when the previous period had fewer than {{min}} reports. Choose a name to see what is behind its change.",
+      "low_base": "low base",
+      "drivers": "Behind the change",
+      "close": "Close",
+      "drivers_note": "A report with several categories counts in each, so a line takes the extra counts off again. Incident status is each report's status now.",
+      "by_category": "Category",
+      "by_incident_status": "Incident status",
+      "by_channel": "Channel",
+      "uncategorised": "No category",
+      "counted_twice": "Less: counted more than once"
     },
     "response": {
       "by": "Group by",

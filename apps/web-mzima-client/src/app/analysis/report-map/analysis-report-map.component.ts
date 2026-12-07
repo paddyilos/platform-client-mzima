@@ -11,6 +11,10 @@ const LIBERIA_BOUNDARIES_URI = 'assets/shapefiles/liberia/administrative-levels.
 // Same sequential palette used elsewhere in the Analysis feature, low to high count.
 const CHOROPLETH_SCALE = ['#FFEBBB', '#F9CE7B', '#F1A661', '#E67E4D', '#D6553A'];
 
+// For showing change: rises in red, falls in green, darker for bigger moves.
+const RISE_SCALE = ['#F6C6BC', '#E88A76', '#C93F27'];
+const FALL_SCALE = ['#C8E6C9', '#81C784', '#2E7D32'];
+
 type Dimension = 'county' | 'district';
 
 /**
@@ -34,6 +38,8 @@ type Dimension = 'county' | 'district';
 export class AnalysisReportMapComponent implements OnChanges {
   @Input() countyData: { name: string; value: number }[] = [];
   @Input() districtData: { name: string; value: number }[] = [];
+  /** Values are changes (can be negative), coloured by direction. Used by Reporting trends. */
+  @Input() diverging = false;
 
   public activeDimension: Dimension = 'county';
 
@@ -75,7 +81,7 @@ export class AnalysisReportMapComponent implements OnChanges {
     const counts = new Map<string, number>(
       data.map((row): [string, number] => [row.name.trim().toLowerCase(), row.value]),
     );
-    const maxCount = Math.max(1, ...data.map((row) => row.value));
+    const maxCount = Math.max(1, ...data.map((row) => Math.abs(row.value)));
 
     shp(LIBERIA_BOUNDARIES_URI).then((shapeData: any) => {
       const collections = Array.isArray(shapeData) ? shapeData : [shapeData];
@@ -102,7 +108,7 @@ export class AnalysisReportMapComponent implements OnChanges {
         onEachFeature: (feature, layer) => {
           const name = feature?.properties?.[nameProperty] ?? '';
           const value = counts.get(name.trim().toLowerCase()) ?? 0;
-          layer.bindTooltip(`${name}: ${value}`);
+          layer.bindTooltip(`${name}: ${this.diverging && value > 0 ? '+' : ''}${value}`);
         },
       }).addTo(this.map!);
     });
@@ -111,6 +117,11 @@ export class AnalysisReportMapComponent implements OnChanges {
   private colorForValue(value: number, maxCount: number): string {
     if (value === 0) {
       return '#f2f2f2';
+    }
+    if (this.diverging) {
+      const scale = value > 0 ? RISE_SCALE : FALL_SCALE;
+      const step = Math.ceil((Math.abs(value) / maxCount) * scale.length) - 1;
+      return scale[Math.min(scale.length - 1, step)];
     }
     const bucket = Math.min(
       CHOROPLETH_SCALE.length - 1,

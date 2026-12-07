@@ -1,0 +1,33 @@
+.trend-sort,
+.trend-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.trend-open {
+  text-decoration: underline;
+}
+
+th[aria-sort='ascending'] .trend-sort::after {
+  content: ' ↑';
+}
+
+th[aria-sort='descending'] .trend-sort::after {
+  content: ' ↓';
+}
+
+.trend-up {
+  color: #c93f27;
+}
+
+.trend-down {
+  color: #2e7d32;
+}
+
+.trend-selected {
+  background: rgba(0, 0, 0, 0.05);
+}

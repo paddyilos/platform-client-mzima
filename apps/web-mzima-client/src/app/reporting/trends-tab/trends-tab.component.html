@@ -1,0 +1,153 @@
+<app-reporting-filter-bar></app-reporting-filter-bar>
+
+<div class="reporting-form" data-qa="trend-controls">
+  <label>
+    {{ 'reporting.trends.period' | translate }}
+    <select [(ngModel)]="window" (ngModelChange)="run()" name="window" data-qa="trend-window">
+      <option *ngFor="let w of windows" [value]="w">
+        {{ 'reporting.trends.window_' + w | translate }}
+      </option>
+    </select>
+  </label>
+  <label>
+    {{ 'reporting.reports.level' | translate }}
+    <select [ngModel]="level" (ngModelChange)="setLevel($event)" name="level" data-qa="trend-level">
+      <option value="county">{{ 'reporting.reports.county' | translate }}</option>
+      <option value="district">{{ 'reporting.reports.district' | translate }}</option>
+    </select>
+  </label>
+  <button mat-stroked-button [disabled]="!result" (click)="csv()" data-qa="trend-csv">
+    {{ 'reporting.trends.csv' | translate }}
+  </button>
+</div>
+
+<p class="reporting-message" *ngIf="message">{{ message | translate }}</p>
+<p class="reporting-message reporting-message--error" *ngIf="error" data-qa="trend-error">
+  {{ error | translate }}
+</p>
+<p class="reporting-muted" *ngIf="loading">{{ 'reporting.reports.loading' | translate }}</p>
+
+<ng-container *ngIf="result">
+  <p data-qa="trend-summary">
+    <strong>{{ result.total.current }}</strong>
+    {{ 'reporting.reports.in_period' | translate }} ({{
+      result.current_period.from * 1000 | date : 'medium' : 'UTC'
+    }}
+    – {{ result.current_period.to * 1000 | date : 'medium' : 'UTC' }} UTC)
+    {{ 'reporting.reports.against_short' | translate }}
+    <strong>{{ result.total.previous }}</strong>
+    {{ 'reporting.trends.before' | translate }}: <strong>{{ signed(result.total.change) }}</strong
+    >. {{ 'reporting.reports.unplaced' | translate }}: {{ result.unplaced.current }} /
+    {{ result.unplaced.previous }}.
+  </p>
+  <p class="reporting-muted">
+    {{ 'reporting.trends.note' | translate : { min: result.min_base } }}
+  </p>
+
+  <app-analysis-report-map
+    [countyData]="countyData"
+    [districtData]="districtData"
+    [diverging]="true"
+  ></app-analysis-report-map>
+
+  <table class="reporting-table" data-qa="trend-table">
+    <thead>
+      <tr>
+        <th [attr.aria-sort]="ariaSort('name')">
+          <button type="button" class="trend-sort" (click)="sortBy('name')">
+            {{ 'reporting.reports.' + level | translate }}
+          </button>
+        </th>
+        <th *ngIf="level === 'district'" [attr.aria-sort]="ariaSort('county')">
+          <button type="button" class="trend-sort" (click)="sortBy('county')">
+            {{ 'reporting.reports.county' | translate }}
+          </button>
+        </th>
+        <th [attr.aria-sort]="ariaSort('current')">
+          <button type="button" class="trend-sort" (click)="sortBy('current')">
+            {{ 'reporting.reports.current' | translate }}
+          </button>
+        </th>
+        <th [attr.aria-sort]="ariaSort('previous')">
+          <button type="button" class="trend-sort" (click)="sortBy('previous')">
+            {{ 'reporting.trends.previous' | translate }}
+          </button>
+        </th>
+        <th [attr.aria-sort]="ariaSort('change')">
+          <button type="button" class="trend-sort" (click)="sortBy('change')">
+            {{ 'reporting.reports.change' | translate }}
+          </button>
+        </th>
+        <th [attr.aria-sort]="ariaSort('change_percent')">
+          <button type="button" class="trend-sort" (click)="sortBy('change_percent')">%</button>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of rows" [class.trend-selected]="r === selected">
+        <td>
+          <button type="button" class="trend-open" (click)="open(r)" data-qa="trend-open">
+            {{ r.name }}
+          </button>
+        </td>
+        <td *ngIf="level === 'district'">{{ r.county }}</td>
+        <td>{{ r.current }}</td>
+        <td>{{ r.previous }}</td>
+        <td [ngClass]="'trend-' + r.direction">
+          <span aria-hidden="true">{{
+            r.direction === 'up' ? '▲' : r.direction === 'down' ? '▼' : '–'
+          }}</span>
+          {{ signed(r.change) }}
+        </td>
+        <td>
+          <span *ngIf="r.change_percent !== null">{{ signed(r.change_percent) }}%</span>
+          <span *ngIf="r.low_base" class="reporting-muted">{{
+            'reporting.trends.low_base' | translate
+          }}</span>
+        </td>
+      </tr>
+      <tr *ngIf="!rows.length">
+        <td colspan="6">{{ 'reporting.reports.none' | translate }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <section #driversPanel *ngIf="selected" data-qa="trend-drivers">
+    <h3>
+      {{ 'reporting.trends.drivers' | translate }}: {{ selected.name }}
+      <ng-container *ngIf="drivers">({{ signed(drivers.total.change) }})</ng-container>
+    </h3>
+    <button mat-stroked-button (click)="closeDrivers()">
+      {{ 'reporting.trends.close' | translate }}
+    </button>
+    <p class="reporting-muted" *ngIf="!drivers">{{ 'reporting.reports.loading' | translate }}</p>
+    <ng-container *ngIf="drivers">
+      <p class="reporting-muted">{{ 'reporting.trends.drivers_note' | translate }}</p>
+      <table
+        class="reporting-table"
+        *ngFor="let t of driverTables"
+        [attr.data-qa]="'drivers-' + t.key"
+      >
+        <thead>
+          <tr>
+            <th>{{ 'reporting.trends.by_' + t.key | translate }}</th>
+            <th>{{ 'reporting.reports.current' | translate }}</th>
+            <th>{{ 'reporting.trends.previous' | translate }}</th>
+            <th>{{ 'reporting.reports.change' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of t.rows">
+            <td *ngIf="t.key === 'channel'">{{ 'reporting.channel.' + p.name | translate }}</td>
+            <td *ngIf="t.key !== 'channel'">
+              {{ p.name || ('reporting.reports.no_incident_status' | translate) }}
+            </td>
+            <td>{{ p.current }}</td>
+            <td>{{ p.previous }}</td>
+            <td>{{ signed(p.change) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </ng-container>
+  </section>
+</ng-container>
