@@ -1,0 +1,244 @@
+<p class="reporting-message" *ngIf="message">{{ message | translate }}</p>
+<p class="reporting-message reporting-message--error" *ngIf="error" data-qa="alert-error">
+  {{ error | translate }}
+</p>
+
+<h3>{{ 'reporting.alerts.history' | translate }}</h3>
+<table class="reporting-table" data-qa="alert-events">
+  <thead>
+    <tr>
+      <th>{{ 'reporting.alerts.when' | translate }}</th>
+      <th>{{ 'reporting.reports.district' | translate }}</th>
+      <th>{{ 'reporting.reports.county' | translate }}</th>
+      <th>{{ 'reporting.reports.reports' | translate }}</th>
+      <th>{{ 'reporting.alerts.usual' | translate }}</th>
+      <th>{{ 'reporting.alerts.rule' | translate }}</th>
+      <th>{{ 'reporting.alerts.state' | translate }}</th>
+      <th>{{ 'reporting.alerts.delivery' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    <ng-container *ngFor="let e of events">
+      <tr>
+        <td>{{ e.started_at * 1000 | date : 'medium' }}</td>
+        <td>{{ e.district }}</td>
+        <td>{{ e.county }}</td>
+        <td>
+          {{ e.report_count }}
+          <span class="reporting-muted"
+            >/ {{ e.window_days }} {{ 'reporting.alerts.days' | translate }}</span
+          >
+        </td>
+        <td>{{ e.expected | number : '1.0-1' }}</td>
+        <td>
+          {{ e.rule_name }}<span *ngIf="e.category"> ({{ e.category }})</span>
+        </td>
+        <td>
+          {{ (e.ended_at ? 'reporting.alerts.ended' : 'reporting.alerts.ongoing') | translate }}
+        </td>
+        <td>
+          {{
+            'reporting.alerts.counts'
+              | translate : { sent: e.sent, failed: e.failed, pending: e.pending }
+          }}
+          <button
+            mat-button
+            *ngIf="e.deliveries?.length"
+            (click)="openEvent = openEvent === e.id ? null : e.id"
+          >
+            {{ 'reporting.alerts.details' | translate }}
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="openEvent === e.id">
+        <td colspan="8">
+          <div *ngFor="let d of e.deliveries">
+            {{ d.recipient }} · {{ d.channel }} · {{ d.address }} ·
+            {{ 'reporting.alerts.status_' + d.status | translate }}
+            <span *ngIf="d.error" class="reporting-message--error">— {{ d.error }}</span>
+          </div>
+        </td>
+      </tr>
+    </ng-container>
+    <tr *ngIf="!events.length">
+      <td colspan="8">{{ 'reporting.alerts.none' | translate }}</td>
+    </tr>
+  </tbody>
+</table>
+<div class="reporting-pager" *ngIf="total > pageSize">
+  <button mat-stroked-button [disabled]="!offset" (click)="loadEvents(offset - pageSize)">
+    {{ 'reporting.alerts.newer' | translate }}
+  </button>
+  <button
+    mat-stroked-button
+    [disabled]="offset + pageSize >= total"
+    (click)="loadEvents(offset + pageSize)"
+  >
+    {{ 'reporting.alerts.older' | translate }}
+  </button>
+</div>
+
+<ng-container *ngIf="canManage">
+  <h3>{{ 'reporting.alerts.rules' | translate }}</h3>
+  <p class="reporting-muted">{{ 'reporting.alerts.rules_note' | translate }}</p>
+  <table class="reporting-table" data-qa="alert-rules">
+    <tbody>
+      <tr *ngFor="let r of rules">
+        <td>{{ r.name }}</td>
+        <td>
+          {{
+            'reporting.alerts.summary'
+              | translate
+                : {
+                    min: r.min_count,
+                    window: r.window_days,
+                    multiplier: r.multiplier,
+                    baseline: r.baseline_days
+                  }
+          }}
+        </td>
+        <td>
+          {{ r.district || r.county || ('reporting.alerts.every_district' | translate) }}
+        </td>
+        <td>{{ (r.active ? 'reporting.alerts.on' : 'reporting.alerts.off') | translate }}</td>
+        <td>
+          <button mat-button (click)="editRule(r)" data-qa="rule-edit">
+            {{ 'reporting.alerts.edit' | translate }}
+          </button>
+          <button mat-button (click)="remove('rules', r.id)">
+            {{ 'reporting.alerts.delete' | translate }}
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <button mat-stroked-button (click)="editRule()" data-qa="rule-new">
+    {{ 'reporting.alerts.add_rule' | translate }}
+  </button>
+
+  <form *ngIf="rule" (ngSubmit)="saveRule()" data-qa="rule-form">
+    <div class="reporting-form">
+      <label>
+        {{ 'reporting.alerts.name' | translate }}
+        <input type="text" [(ngModel)]="rule.name" name="name" maxlength="150" required />
+      </label>
+      <label>
+        {{ 'reporting.reports.county' | translate }}
+        <select [(ngModel)]="rule.county" (ngModelChange)="rule.district = ''" name="county">
+          <option value="">{{ 'reporting.alerts.all' | translate }}</option>
+          <option *ngFor="let c of options?.counties" [value]="c">{{ c }}</option>
+        </select>
+      </label>
+      <label>
+        {{ 'reporting.reports.district' | translate }}
+        <select [(ngModel)]="rule.district" name="district" [disabled]="!rule.county">
+          <option value="">{{ 'reporting.alerts.each' | translate }}</option>
+          <option *ngFor="let d of districts" [value]="d.name">{{ d.name }}</option>
+        </select>
+      </label>
+      <label>
+        {{ 'reporting.alerts.category' | translate }}
+        <select [(ngModel)]="rule.tag_id" name="tag">
+          <option [ngValue]="null">{{ 'reporting.alerts.all' | translate }}</option>
+          <option *ngFor="let t of options?.categories" [ngValue]="t.id">{{ t.name }}</option>
+        </select>
+      </label>
+    </div>
+    <div class="reporting-form">
+      <label *ngFor="let f of numberFields">
+        {{ 'reporting.alerts.' + f.key | translate }}
+        <input
+          type="number"
+          [min]="f.min"
+          step="any"
+          required
+          [(ngModel)]="rule[f.key]"
+          [name]="f.key"
+          [attr.data-qa]="'rule-' + f.key"
+        />
+      </label>
+    </div>
+    <div class="reporting-form reporting-channels">
+      <mat-checkbox *ngFor="let f of flags" [(ngModel)]="rule[f]" [name]="f">
+        {{ 'reporting.alerts.' + f | translate }}
+      </mat-checkbox>
+    </div>
+    <div class="reporting-form" *ngIf="!rule.all_recipients">
+      <label>
+        {{ 'reporting.alerts.recipients' | translate }}
+        <select multiple [(ngModel)]="rule.recipient_ids" name="recipient_ids">
+          <option *ngFor="let p of recipients" [ngValue]="p.id">{{ p.name }}</option>
+        </select>
+      </label>
+    </div>
+    <button mat-flat-button color="primary" type="submit" data-qa="rule-save">
+      {{ 'reporting.alerts.save' | translate }}
+    </button>
+    <button mat-button type="button" (click)="rule = null">
+      {{ 'reporting.alerts.cancel' | translate }}
+    </button>
+  </form>
+
+  <h3>{{ 'reporting.alerts.recipients' | translate }}</h3>
+  <p class="reporting-muted">{{ 'reporting.alerts.recipients_note' | translate }}</p>
+  <table class="reporting-table" data-qa="alert-recipients">
+    <tbody>
+      <tr *ngFor="let p of recipients">
+        <td>{{ p.name }}</td>
+        <td>{{ p.email || '—' }}</td>
+        <td>{{ p.phone || '—' }}</td>
+        <td>{{ (p.active ? 'reporting.alerts.on' : 'reporting.alerts.off') | translate }}</td>
+        <td>
+          <button mat-button (click)="test(p.id)" [disabled]="testing === p.id">
+            {{ 'reporting.alerts.send_test' | translate }}
+          </button>
+          <button mat-button (click)="editRecipient(p)">
+            {{ 'reporting.alerts.edit' | translate }}
+          </button>
+          <button mat-button (click)="remove('recipients', p.id)" data-qa="recipient-delete">
+            {{ 'reporting.alerts.delete' | translate }}
+          </button>
+          <div
+            *ngFor="let t of resultsFor(p.id)"
+            [class.reporting-message--error]="t.failed"
+            data-qa="test-result"
+          >
+            {{ t.text }}
+          </div>
+        </td>
+      </tr>
+      <tr *ngIf="!recipients.length">
+        <td>{{ 'reporting.alerts.no_recipients' | translate }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <button mat-stroked-button (click)="editRecipient()" data-qa="recipient-new">
+    {{ 'reporting.alerts.add_recipient' | translate }}
+  </button>
+
+  <form *ngIf="recipient" (ngSubmit)="saveRecipient()" data-qa="recipient-form">
+    <div class="reporting-form">
+      <label>
+        {{ 'reporting.alerts.name' | translate }}
+        <input type="text" [(ngModel)]="recipient.name" name="rname" maxlength="150" required />
+      </label>
+      <label>
+        {{ 'reporting.alerts.email' | translate }}
+        <input type="email" [(ngModel)]="recipient.email" name="remail" maxlength="150" />
+      </label>
+      <label>
+        {{ 'reporting.alerts.phone' | translate }}
+        <input type="tel" [(ngModel)]="recipient.phone" name="rphone" maxlength="20" />
+      </label>
+      <mat-checkbox [(ngModel)]="recipient.active" name="ractive">
+        {{ 'reporting.alerts.active' | translate }}
+      </mat-checkbox>
+    </div>
+    <button mat-flat-button color="primary" type="submit" data-qa="recipient-save">
+      {{ 'reporting.alerts.save' | translate }}
+    </button>
+    <button mat-button type="button" (click)="recipient = null">
+      {{ 'reporting.alerts.cancel' | translate }}
+    </button>
+  </form>
+</ng-container>

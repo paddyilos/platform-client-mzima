@@ -18,6 +18,7 @@ import { FilterBarComponent } from './filter-bar/filter-bar.component';
 import { ResponseTabComponent } from './response-tab/response-tab.component';
 import { ReportsTabComponent } from './reports-tab/reports-tab.component';
 import { TrendsTabComponent } from './trends-tab/trends-tab.component';
+import { AlertsTabComponent } from './alerts-tab/alerts-tab.component';
 
 /**
  * Liberia PBO custom module — Reporting (status history, exports, regional
@@ -33,6 +34,7 @@ import { TrendsTabComponent } from './trends-tab/trends-tab.component';
     ReportsTabComponent,
     ResponseTabComponent,
     TrendsTabComponent,
+    AlertsTabComponent,
   ],
   imports: [
     CommonModule,

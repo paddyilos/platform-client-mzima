@@ -21,4 +21,5 @@ export enum Permissions {
   SetIncidentStatus = 'Set incident status',
   // Liberia PBO custom permission — create, edit and delete saved reports.
   ManageReports = 'Manage reports',
+  ManageAlertRules = 'Manage alert rules',
 }

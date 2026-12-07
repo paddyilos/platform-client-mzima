@@ -191,6 +191,65 @@ export interface TrendDrivers extends TrendPeriods {
   channel: TrendPart[];
 }
 
+export interface AlertRule {
+  id?: number;
+  name: string;
+  county: string;
+  district: string;
+  tag_id: number | null;
+  window_days: number;
+  multiplier: number;
+  baseline_days: number;
+  min_count: number;
+  cooldown_days: number;
+  send_email: boolean;
+  send_sms: boolean;
+  all_recipients: boolean;
+  active: boolean;
+  recipient_ids: number[];
+}
+
+export interface AlertRecipient {
+  id?: number;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  active: boolean;
+}
+
+export interface AlertDelivery {
+  recipient: string;
+  channel: 'email' | 'sms';
+  address: string;
+  status: 'queued' | 'sending' | 'sent' | 'failed';
+  attempts: number;
+  error: string | null;
+}
+
+export interface AlertEvent {
+  id: number;
+  rule_name: string;
+  county: string;
+  district: string;
+  category: string | null;
+  window_days: number;
+  report_count: number;
+  expected: number;
+  started_at: number;
+  ended_at: number | null;
+  sent: number;
+  failed: number;
+  pending: number;
+  /** Only for users who manage alert rules. */
+  deliveries?: AlertDelivery[];
+}
+
+export interface AlertTestResult {
+  channel: 'email' | 'sms';
+  status: 'sent' | 'failed';
+  error: string | null;
+}
+
 /**
  * Liberia PBO Reporting module API (`/api/v5/reports/*`). Server side:
  * ushahidi-api `src/Ushahidi/Addons/Reporting`.
@@ -324,6 +383,45 @@ export class ReportsService extends ResourceService<any> {
   /** What is behind the change in one county (and district, if given). */
   trendDrivers(query: Record<string, any>): Observable<TrendDrivers> {
     return super.get('trends/drivers', this.clean(query));
+  }
+
+  alertEvents(query: Record<string, any>): Observable<{ total: number; results: AlertEvent[] }> {
+    return super.get('alerts/events', this.clean(query));
+  }
+
+  alertRules(): Observable<{ results: AlertRule[] }> {
+    return super.get('alerts/rules');
+  }
+
+  alertRecipients(): Observable<{ results: AlertRecipient[] }> {
+    return super.get('alerts/recipients');
+  }
+
+  saveAlertRule(rule: AlertRule): Observable<AlertRule> {
+    return this.saveAlert<AlertRule>('rules', rule);
+  }
+
+  saveAlertRecipient(recipient: AlertRecipient): Observable<AlertRecipient> {
+    return this.saveAlert<AlertRecipient>('recipients', recipient);
+  }
+
+  deleteAlert(kind: 'rules' | 'recipients', id: number): Observable<unknown> {
+    return this.httpClient.delete(`${this.apiUrl}/alerts/${kind}/${id}`, this.options);
+  }
+
+  testAlertRecipient(id: number): Observable<{ results: AlertTestResult[] }> {
+    return this.httpClient.post<{ results: AlertTestResult[] }>(
+      `${this.apiUrl}/alerts/recipients/${id}/test`,
+      {},
+      this.options,
+    );
+  }
+
+  private saveAlert<T extends { id?: number }>(kind: string, body: T): Observable<T> {
+    const url = `${this.apiUrl}/alerts/${kind}`;
+    return body.id
+      ? this.httpClient.put<T>(`${url}/${body.id}`, body, this.options)
+      : this.httpClient.post<T>(url, body, this.options);
   }
 
   private clean(query: Record<string, any>): Record<string, string> {

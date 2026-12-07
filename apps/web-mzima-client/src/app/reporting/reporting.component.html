@@ -16,6 +16,11 @@
     <mat-tab [label]="'reporting.tab_response' | translate" data-qa="tab-reporting-response">
       <app-reporting-response-tab></app-reporting-response-tab>
     </mat-tab>
+    <mat-tab [label]="'reporting.tab_alerts' | translate" data-qa="tab-reporting-alerts">
+      <ng-template matTabContent>
+        <app-reporting-alerts-tab></app-reporting-alerts-tab>
+      </ng-template>
+    </mat-tab>
     <mat-tab [label]="'reporting.tab_exports' | translate" data-qa="tab-reporting-exports">
       <app-reporting-exports-tab></app-reporting-exports-tab>
     </mat-tab>
