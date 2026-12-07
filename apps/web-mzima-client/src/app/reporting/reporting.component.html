@@ -24,6 +24,15 @@
     <mat-tab [label]="'reporting.tab_exports' | translate" data-qa="tab-reporting-exports">
       <app-reporting-exports-tab></app-reporting-exports-tab>
     </mat-tab>
+    <mat-tab
+      *ngIf="canManageReports"
+      [label]="'reporting.tab_schedules' | translate"
+      data-qa="tab-reporting-schedules"
+    >
+      <ng-template matTabContent>
+        <app-reporting-schedules-tab></app-reporting-schedules-tab>
+      </ng-template>
+    </mat-tab>
     <mat-tab [label]="'reporting.tab_history' | translate" data-qa="tab-reporting-history">
       <app-reporting-history-tab></app-reporting-history-tab>
     </mat-tab>

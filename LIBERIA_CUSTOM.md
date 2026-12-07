@@ -335,6 +335,7 @@ Phase 2 additions (standard reports):
 | `reporting/response-tab/` | Phase 3 Response times tab: by county/district, coverage note, backlog by age, CSV, targets (editable with `Manage reports`). |
 | `reporting/trends-tab/` | Phase 4 Trends tab: change by county/district (sortable table, map), drivers by category, incident status and channel, CSV. |
 | `reporting/alerts-tab/` | Phase 5 Alerts tab: alert history and delivery status; with `Manage alert rules`, spike rules and recipients (with "Send test"). |
+| `reporting/schedules-tab/` | Phase 6 Schedules tab (`Manage reports`): weekly/monthly emailed reports with history, and PDF appearance. "PDF situation report" added to the export format choices. |
 | `analysis/report-map/` | Optional `diverging` input colours the map by change (Trends tab); default unchanged. |
 | `libs/sdk/.../reports.service.ts` | Types and calls for filter options, standard reports, comparison and saved definitions. |
 

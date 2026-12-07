@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { generalHelpers } from '@mzima-client/sdk';
 import {
   CompareResult,
+  ExportFormat,
   ReportDefinition,
   ReportResult,
   ReportRun,
@@ -48,7 +49,7 @@ export class ReportsTabComponent implements OnInit, OnDestroy {
   ).includes(Permissions.ManageReports);
 
   public exportRun: ReportRun | null = null;
-  public exportFormat: 'csv' | 'xlsx' = 'xlsx';
+  public exportFormat: ExportFormat = 'xlsx';
 
   private subs: Subscription[] = [];
   private request?: Subscription;

@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ReportRun, ReportsService } from '@mzima-client/sdk';
+import { ExportFormat, ReportRun, ReportsService } from '@mzima-client/sdk';
 import { Subscription } from 'rxjs';
 import { ExportRunner } from '../export-runner.service';
 import { ReportFilterState } from '../filter-state.service';
@@ -10,7 +10,7 @@ import { ReportFilterState } from '../filter-state.service';
   templateUrl: './exports-tab.component.html',
 })
 export class ExportsTabComponent implements OnInit, OnDestroy {
-  public format: 'csv' | 'xlsx' = 'xlsx';
+  public format: ExportFormat = 'xlsx';
 
   public runs: ReportRun[] = [];
   public starting = false;

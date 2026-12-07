@@ -1,0 +1,177 @@
+<p class="reporting-message" *ngIf="message">{{ message | translate }}</p>
+<p class="reporting-message reporting-message--error" *ngIf="error" data-qa="schedule-error">
+  {{ error | translate }}
+</p>
+
+<h3>{{ 'reporting.schedules.title' | translate }}</h3>
+<p class="reporting-muted">{{ 'reporting.schedules.note' | translate }}</p>
+<table class="reporting-table" data-qa="schedules">
+  <tbody>
+    <tr *ngFor="let s of schedules">
+      <td>{{ s.name }}</td>
+      <td>
+        {{ 'reporting.schedules.' + s.frequency | translate }}, {{ s.hour }}:00,
+        {{ s.format | uppercase }}
+      </td>
+      <td>{{ 'reporting.schedules.to' | translate : { count: s.recipients.length } }}</td>
+      <td>
+        {{ (s.active ? 'reporting.schedules.on' : 'reporting.schedules.paused') | translate }}
+      </td>
+      <td>
+        <button mat-button (click)="toggle(s)" data-qa="schedule-toggle">
+          {{ (s.active ? 'reporting.schedules.pause' : 'reporting.schedules.resume') | translate }}
+        </button>
+        <button mat-button (click)="runNow(s)">
+          {{ 'reporting.schedules.run_now' | translate }}
+        </button>
+        <button mat-button (click)="history(s.id!)">
+          {{ 'reporting.schedules.history' | translate }}
+        </button>
+        <button mat-button (click)="edit(s)">{{ 'reporting.schedules.edit' | translate }}</button>
+        <button mat-button (click)="remove(s)" data-qa="schedule-delete">
+          {{ 'reporting.schedules.delete' | translate }}
+        </button>
+      </td>
+    </tr>
+    <tr *ngIf="!schedules.length">
+      <td>{{ 'reporting.schedules.none' | translate }}</td>
+    </tr>
+  </tbody>
+</table>
+<button mat-stroked-button (click)="edit()" data-qa="schedule-new">
+  {{ 'reporting.schedules.add' | translate }}
+</button>
+
+<form *ngIf="draft" (ngSubmit)="save()" data-qa="schedule-form">
+  <div class="reporting-form">
+    <label>
+      {{ 'reporting.schedules.name' | translate }}
+      <input type="text" [(ngModel)]="draft.name" name="name" maxlength="150" required />
+    </label>
+    <label>
+      {{ 'reporting.schedules.frequency' | translate }}
+      <select [(ngModel)]="draft.frequency" name="frequency">
+        <option value="weekly">{{ 'reporting.schedules.weekly' | translate }}</option>
+        <option value="monthly">{{ 'reporting.schedules.monthly' | translate }}</option>
+      </select>
+    </label>
+    <label>
+      {{ 'reporting.schedules.hour' | translate }}
+      <select [(ngModel)]="draft.hour" name="hour">
+        <option *ngFor="let h of hours" [ngValue]="h">{{ h }}:00</option>
+      </select>
+    </label>
+    <label>
+      {{ 'reporting.exports.format' | translate }}
+      <select [(ngModel)]="draft.format" name="format">
+        <option value="pdf">{{ 'reporting.exports.pdf' | translate }}</option>
+        <option value="xlsx">Excel (.xlsx)</option>
+        <option value="csv">CSV</option>
+      </select>
+    </label>
+    <label>
+      {{ 'reporting.schedules.source' | translate }}
+      <select [(ngModel)]="draft.source" name="source">
+        <option *ngIf="draft.id" ngValue="keep">
+          {{ 'reporting.schedules.keep' | translate }}
+        </option>
+        <option ngValue="">{{ 'reporting.schedules.all_reports' | translate }}</option>
+        <option *ngFor="let d of definitions" [ngValue]="d.id">{{ d.name }}</option>
+      </select>
+    </label>
+  </div>
+  <div class="reporting-form">
+    <label>
+      {{ 'reporting.schedules.recipients' | translate }}
+      <textarea
+        [(ngModel)]="draft.recipientText"
+        name="recipients"
+        rows="4"
+        cols="40"
+        required
+        data-qa="schedule-recipients"
+      ></textarea>
+    </label>
+  </div>
+  <button mat-flat-button color="primary" type="submit" data-qa="schedule-save">
+    {{ 'reporting.schedules.save' | translate }}
+  </button>
+  <button mat-button type="button" (click)="draft = null">
+    {{ 'reporting.schedules.cancel' | translate }}
+  </button>
+</form>
+
+<ng-container *ngIf="historyFor !== null">
+  <h3>{{ 'reporting.schedules.history' | translate }}</h3>
+  <button mat-button (click)="history(historyFor!)">
+    {{ 'reporting.schedules.reload' | translate }}
+  </button>
+  <table class="reporting-table" data-qa="schedule-history">
+    <tbody>
+      <tr *ngFor="let s of sends">
+        <td>{{ s.created_at * 1000 | date : 'medium' }}</td>
+        <td>
+          {{ s.period_from * 1000 | date : 'mediumDate' : 'UTC' }} –
+          {{ s.period_to * 1000 | date : 'mediumDate' : 'UTC' }}
+          <span *ngIf="s.manual" class="reporting-muted">
+            ({{ 'reporting.schedules.manual' | translate }})
+          </span>
+        </td>
+        <td>
+          {{ 'reporting.schedules.status_' + s.status | translate }}
+          <div *ngIf="s.error" class="reporting-message--error">{{ s.error }}</div>
+          <div *ngFor="let r of s.recipients">
+            {{ r.address }}: {{ 'reporting.schedules.status_' + r.status | translate }}
+            <span *ngIf="r.error" class="reporting-message--error">— {{ r.error }}</span>
+          </div>
+        </td>
+      </tr>
+      <tr *ngIf="!sends.length">
+        <td>{{ 'reporting.schedules.no_sends' | translate }}</td>
+      </tr>
+    </tbody>
+  </table>
+</ng-container>
+
+<ng-container *ngIf="branding">
+  <h3>{{ 'reporting.schedules.branding' | translate }}</h3>
+  <p class="reporting-muted">{{ 'reporting.schedules.branding_note' | translate }}</p>
+  <form (ngSubmit)="saveBranding()" data-qa="branding-form">
+    <div class="reporting-form">
+      <label>
+        {{ 'reporting.schedules.organisation' | translate }}
+        <input
+          type="text"
+          [(ngModel)]="branding.organisation"
+          name="organisation"
+          maxlength="150"
+        />
+      </label>
+      <label>
+        {{ 'reporting.schedules.report_title' | translate }}
+        <input type="text" [(ngModel)]="branding.title" name="title" maxlength="150" />
+      </label>
+      <label>
+        {{ 'reporting.schedules.colour' | translate }}
+        <input type="color" [(ngModel)]="branding.colour" name="colour" />
+      </label>
+      <label>
+        {{ 'reporting.schedules.footer' | translate }}
+        <input type="text" [(ngModel)]="branding.footer" name="footer" maxlength="250" />
+      </label>
+    </div>
+    <div class="reporting-form">
+      <img *ngIf="branding.logo" [src]="branding.logo" alt="" style="max-height: 56px" />
+      <label>
+        {{ 'reporting.schedules.logo' | translate }}
+        <input type="file" accept="image/png,image/jpeg" (change)="uploadLogo($event)" />
+      </label>
+      <button mat-button type="button" *ngIf="branding.logo" (click)="removeLogo()">
+        {{ 'reporting.schedules.remove_logo' | translate }}
+      </button>
+    </div>
+    <button mat-flat-button color="primary" type="submit" data-qa="branding-save">
+      {{ 'reporting.schedules.save_branding' | translate }}
+    </button>
+  </form>
+</ng-container>

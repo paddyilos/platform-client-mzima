@@ -26,10 +26,12 @@ export interface StatusHistoryQuery {
   offset?: number;
 }
 
+export type ExportFormat = 'csv' | 'xlsx' | 'pdf';
+
 export interface ReportRun {
   id: number;
   type: string;
-  format: 'csv' | 'xlsx';
+  format: ExportFormat;
   status: 'queued' | 'running' | 'done' | 'failed';
   row_count: number | null;
   error: string | null;
@@ -250,6 +252,38 @@ export interface AlertTestResult {
   error: string | null;
 }
 
+export interface ReportBranding {
+  organisation: string;
+  title: string;
+  colour: string;
+  footer: string;
+  /** data: URI, or null when no logo is set */
+  logo: string | null;
+}
+
+export interface ReportSchedule {
+  id?: number;
+  name: string;
+  frequency: 'weekly' | 'monthly';
+  hour: number;
+  format: ExportFormat;
+  filters: Record<string, any>;
+  recipients: string[];
+  active: boolean;
+}
+
+export interface ScheduleSend {
+  id: number;
+  manual: boolean;
+  period_from: number;
+  period_to: number;
+  status: 'pending' | 'sent' | 'failed';
+  attempts: number;
+  error: string | null;
+  created_at: number;
+  recipients: { address: string; status: 'sent' | 'failed'; error: string | null }[];
+}
+
 /**
  * Liberia PBO Reporting module API (`/api/v5/reports/*`). Server side:
  * ushahidi-api `src/Ushahidi/Addons/Reporting`.
@@ -286,7 +320,7 @@ export class ReportsService extends ResourceService<any> {
     return this.httpClient.get(`${this.apiUrl}/status-history`, { params, responseType: 'blob' });
   }
 
-  createExport(format: 'csv' | 'xlsx', filters: ExportFilters): Observable<ReportRun> {
+  createExport(format: ExportFormat, filters: ExportFilters): Observable<ReportRun> {
     return super.post({ format, filters } as any, 'exports');
   }
 
@@ -422,6 +456,48 @@ export class ReportsService extends ResourceService<any> {
     return body.id
       ? this.httpClient.put<T>(`${url}/${body.id}`, body, this.options)
       : this.httpClient.post<T>(url, body, this.options);
+  }
+
+  branding(): Observable<ReportBranding> {
+    return super.get('branding');
+  }
+
+  saveBranding(values: Omit<ReportBranding, 'logo'>): Observable<ReportBranding> {
+    return this.httpClient.put<ReportBranding>(`${this.apiUrl}/branding`, values, this.options);
+  }
+
+  uploadLogo(file: File): Observable<ReportBranding> {
+    const body = new FormData();
+    body.append('logo', file);
+    // no JSON options: the browser sets the multipart content type
+    return this.httpClient.post<ReportBranding>(`${this.apiUrl}/branding/logo`, body);
+  }
+
+  removeLogo(): Observable<ReportBranding> {
+    return this.httpClient.delete<ReportBranding>(`${this.apiUrl}/branding/logo`, this.options);
+  }
+
+  schedules(): Observable<{ results: ReportSchedule[] }> {
+    return super.get('schedules');
+  }
+
+  saveSchedule(schedule: ReportSchedule): Observable<ReportSchedule> {
+    const url = `${this.apiUrl}/schedules`;
+    return schedule.id
+      ? this.httpClient.put<ReportSchedule>(`${url}/${schedule.id}`, schedule, this.options)
+      : this.httpClient.post<ReportSchedule>(url, schedule, this.options);
+  }
+
+  deleteSchedule(id: number): Observable<unknown> {
+    return this.httpClient.delete(`${this.apiUrl}/schedules/${id}`, this.options);
+  }
+
+  runSchedule(id: number): Observable<unknown> {
+    return this.httpClient.post(`${this.apiUrl}/schedules/${id}/run`, {}, this.options);
+  }
+
+  scheduleSends(id: number): Observable<{ results: ScheduleSend[] }> {
+    return super.get(`schedules/${id}/sends`);
   }
 
   private clean(query: Record<string, any>): Record<string, string> {

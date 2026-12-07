@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ExportFilters, ReportRun, ReportsService } from '@mzima-client/sdk';
+import { ExportFilters, ExportFormat, ReportRun, ReportsService } from '@mzima-client/sdk';
 import { Observable, interval, of } from 'rxjs';
 import { catchError, filter, map, startWith, switchMap, takeWhile } from 'rxjs/operators';
 import { saveBlob } from './download';
@@ -10,7 +10,7 @@ export class ExportRunner {
   constructor(private reports: ReportsService) {}
 
   /** Emits the run each time its state changes, and completes when it is done or failed. */
-  start(format: 'csv' | 'xlsx', filters: ExportFilters): Observable<ReportRun> {
+  start(format: ExportFormat, filters: ExportFilters): Observable<ReportRun> {
     return this.reports.createExport(format, filters).pipe(switchMap((run) => this.follow(run)));
   }
 

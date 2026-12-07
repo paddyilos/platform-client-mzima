@@ -6,6 +6,7 @@
     <select [(ngModel)]="format" name="format" data-qa="export-format">
       <option value="xlsx">Excel (.xlsx)</option>
       <option value="csv">CSV</option>
+      <option value="pdf">{{ 'reporting.exports.pdf' | translate }}</option>
     </select>
   </label>
   <button

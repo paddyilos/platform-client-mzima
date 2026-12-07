@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { generalHelpers } from '@mzima-client/sdk';
-import { Roles } from '@enums';
+import { Permissions, Roles } from '@enums';
 import { ReportFilterState } from './filter-state.service';
 
 @Component({
@@ -13,4 +13,9 @@ import { ReportFilterState } from './filter-state.service';
 export class ReportingComponent {
   public isAdmin =
     localStorage.getItem(`${generalHelpers.CONST.LOCAL_STORAGE_PREFIX}role`) === Roles.Admin;
+  public canManageReports =
+    this.isAdmin ||
+    (
+      localStorage.getItem(`${generalHelpers.CONST.LOCAL_STORAGE_PREFIX}permissions`) || ''
+    ).includes(Permissions.ManageReports);
 }
